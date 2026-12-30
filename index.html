@@ -2,7 +2,7 @@
 
 <html lang="en">
 <head>
-  <script>(function(){var q=location.search,A="https://script.google.com/macros/s/AKfycbyQNdeSgxfY0Te2MJyc-8RCI3ywXHs6HH6_2w_1HpCIzImyvdaR0SM5b1Qde46JSHW5Hg/exec";if(/[?&]join=1(&|$)/.test(q))location.replace(A+"?signup=1");else if(/[?&]app=1(&|$)/.test(q))location.replace(A);})();</script>
+  <script>(function(){var q=location.search,A="https://script.google.com/macros/s/AKfycbyQNdeSgxfY0Te2MJyc-8RCI3ywXHs6HH6_2w_1HpCIzImyvdaR0SM5b1Qde46JSHW5Hg/exec";if(/[?&]app=1(&|$)/.test(q))location.replace(A);})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07071a">
@@ -170,6 +170,13 @@
     var M = ['Ohm is opening the cosmos…', 'Measuring the resistance…', 'Balancing the circuits…', 'Counting the shelves…', 'Syncing your inventory…', 'Almost connected…'], n = 0, el = document.getElementById('msg');
     window.__msgT = setInterval(function () { if (el.style.display === 'none' || /Opening Supplybot/.test(el.textContent)) return; el.classList.add('fade'); setTimeout(function () { n = (n + 1) % M.length; el.textContent = M[n]; el.classList.remove('fade'); }, 300); }, 2000); })();
   var app = document.getElementById('app'), wait = document.getElementById('wait'), ready = false, alive = false, go = String(APP_URL || '').trim() + (location.search || '');   /* links like ?setup=1 or ?order=… are passed through */
+  /* 🔐 Supplybot accounts (Create my account, Log in, back from paying): always inside this page, on every device, so Google's bar never shows.
+     They don't need Google sign-in, so iPhones can show them inside this page too. */
+  var BASE = String(APP_URL || '').trim().split('?')[0], ACC = (function () { var p = new URLSearchParams(location.search), a = p.get('acct');
+    if (p.get('join') === '1') return BASE + '?signup=1';
+    if (a) { var u = BASE + '?acct=1' + (/^(pay|out|paid)$/.test(a) ? '&' + a + '=1' : ''), sid = p.get('sid'); if (sid && /^cs_(live|test)_[A-Za-z0-9]{10,}$/.test(sid)) u += '&sid=' + encodeURIComponent(sid); return u; }
+    return ''; })();
+  if (ACC) { go = ACC; try { history.replaceState(null, '', location.pathname + (/[?&]join=1/.test(location.search) ? '?join=1' : '?acct=1')); } catch (x) {} }
   /* 📱 iPhone, iPad (every browser there) and Safari on a Mac block your Google sign-in inside another website's frame, so Google
      answers "401". There, Supplybot opens directly instead (your sign-in works); everywhere else it opens inside this page. */
   var ua = navigator.userAgent, apple = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -188,14 +195,14 @@
   /* 👆 inside another site's frame (a domain forwarded "with masking"), Safari (and some others) only let this page open Supplybot after a
      click or tap: say so, so it never looks stuck (any click or key anywhere opens it) */
   function tapHint() { if (ready || alive) return; clearInterval(window.__msgT); var mm = document.getElementById('msg'); mm.textContent = '👆 Tap or click anywhere to open Supplybot'; mm.classList.add('tapme'); }
-  if (framed) setTimeout(tapHint, apple ? 1500 : 12000);
-  if (framed) ['pointerup', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (!ready && !alive) direct(); }, true); });
-  if (apple && framed) { direct(); setInterval(function () { if (!ready && !alive) direct(); }, 8000); }
-  else if (apple) location.replace(go);
-  else app.src = go;
+  if (framed && !ACC) setTimeout(tapHint, apple ? 9000 : 12000);
+  if (framed) ['pointerup', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (!ready && !alive && !ACC) direct(); }, true); });
+  if (ACC || !apple) app.src = go;
+  else { app.src = go; setTimeout(function () { if (ready || alive) return; if (framed) { direct(); setInterval(function () { if (!ready && !alive) direct(); }, 8000); } else location.replace(go); }, 8000); }
   /* Supplybot says "ready" once it has opened inside this page */
   window.addEventListener('message', function (e) {
     if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+    if (e.data && typeof e.data.sbGo === 'string' && e.data.sbGo.indexOf(BASE + '?') === 0) { ACC = e.data.sbGo; app.src = ACC; return; }   /* 🔐 logged in: their own Supplybot, here */
     if (e.data && e.data.supplybot === 'alive') { alive = true; return; }
     if (e.data && e.data.supplybot === 'ready') { ready = true; setTimeout(function () { wait.classList.add('gone'); }, 450);
       /* ✂️ Google's "created by a Google Apps Script user" bar: Supplybot says how tall its own area is; the difference is the bar, so the
@@ -206,11 +213,11 @@
   });
   /* not open inside this page after 10 seconds (usually Google sign-in, which can't show inside another site): open it directly, by itself.
      The button stays as a backup in case the browser stops the switch. */
-  if (!(apple && framed)) setTimeout(function () { if (ready || alive) return; document.getElementById('msg').textContent = 'Opening Supplybot…'; direct();
+  if (!apple && !ACC) setTimeout(function () { if (ready || alive || ACC) return; document.getElementById('msg').textContent = 'Opening Supplybot…'; direct();
     setInterval(function () { if (!ready && !alive) direct(); }, 15000); }, 40000);   /* ✏️ how long to wait before opening it directly (ms) */
   }
 </script>
-<div style="position:fixed;right:8px;bottom:6px;z-index:3;font:11px/1 -apple-system,Segoe UI,Roboto,sans-serif;color:rgba(255,255,255,.35);pointer-events:none" id="ldrVer">loader 11-26c</div>
+<div style="position:fixed;right:8px;bottom:6px;z-index:3;font:11px/1 -apple-system,Segoe UI,Roboto,sans-serif;color:rgba(255,255,255,.35);pointer-events:none" id="ldrVer">loader 12-30a</div>
 <script>window.addEventListener("message", function (e) { if (e.data && e.data.supplybot === "ready") { var v = document.getElementById("ldrVer"); if (v) v.remove(); } });</script>
 </body>
 </html>
