@@ -205,7 +205,7 @@
   /* Supplybot says "ready" once it has opened inside this page */
   window.addEventListener('message', function (e) {
     if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
-    if (e.data && typeof e.data.sbGo === 'string' && e.data.sbGo.indexOf(BASE + '?') === 0) { ACC = e.data.sbGo; app.src = ACC; return; }   /* 🔐 logged in: their own Supplybot, here */
+    if (e.data && typeof e.data.sbGo === 'string') { var gm = /[?&]t=([a-f0-9]{32})(&|$)/.exec(e.data.sbGo); if (gm) { ACC = BASE + '?t=' + gm[1]; app.src = ACC; } return; }   /* 🔐 logged in: their own Supplybot, here (only the pass is taken: it always opens on this page's own address) */
     if (e.data && e.data.supplybot === 'alive') { alive = true; return; }
     if (e.data && e.data.supplybot === 'ready') { ready = true; setTimeout(function () { wait.classList.add('gone'); }, 450);
       /* ✂️ Google's "created by a Google Apps Script user" bar: Supplybot says how tall its own area is; the difference is the bar, so the
@@ -220,7 +220,7 @@
     setInterval(function () { if (!ready && !alive) direct(); }, 15000); }, 40000);   /* ✏️ how long to wait before opening it directly (ms) */
   }
 </script>
-<div style="position:fixed;right:8px;bottom:6px;z-index:3;font:11px/1 -apple-system,Segoe UI,Roboto,sans-serif;color:rgba(255,255,255,.35);pointer-events:none" id="ldrVer">loader 12-30c</div>
+<div style="position:fixed;right:8px;bottom:6px;z-index:3;font:11px/1 -apple-system,Segoe UI,Roboto,sans-serif;color:rgba(255,255,255,.35);pointer-events:none" id="ldrVer">loader 12-30d</div>
 <script>window.addEventListener("message", function (e) { if (e.data && e.data.supplybot === "ready") { var v = document.getElementById("ldrVer"); if (v) v.remove(); } });</script>
 </body>
 </html>
