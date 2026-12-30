@@ -200,6 +200,8 @@
   if (framed) ['pointerup', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (!ready && !alive && !ACC) direct(); }, true); });
   if (ACC || !apple) app.src = go;
   else { app.src = go; setTimeout(function () { if (ready || alive) return; if (framed) { direct(); setInterval(function () { if (!ready && !alive) direct(); }, 8000); } else location.replace(go); }, 8000); }
+  /* ⏳ never wait forever: after 12 seconds without an answer, the loading screen fades and shows whatever Supplybot shows */
+  setTimeout(function () { if (!ready) wait.classList.add('gone'); }, 12000);
   /* Supplybot says "ready" once it has opened inside this page */
   window.addEventListener('message', function (e) {
     if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
@@ -218,7 +220,7 @@
     setInterval(function () { if (!ready && !alive) direct(); }, 15000); }, 40000);   /* ✏️ how long to wait before opening it directly (ms) */
   }
 </script>
-<div style="position:fixed;right:8px;bottom:6px;z-index:3;font:11px/1 -apple-system,Segoe UI,Roboto,sans-serif;color:rgba(255,255,255,.35);pointer-events:none" id="ldrVer">loader 12-30b</div>
+<div style="position:fixed;right:8px;bottom:6px;z-index:3;font:11px/1 -apple-system,Segoe UI,Roboto,sans-serif;color:rgba(255,255,255,.35);pointer-events:none" id="ldrVer">loader 12-30c</div>
 <script>window.addEventListener("message", function (e) { if (e.data && e.data.supplybot === "ready") { var v = document.getElementById("ldrVer"); if (v) v.remove(); } });</script>
 </body>
 </html>
