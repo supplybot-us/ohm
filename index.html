@@ -174,9 +174,10 @@
      They don't need Google sign-in, so iPhones can show them inside this page too. */
   var BASE = String(APP_URL || '').trim().split('?')[0], ACC = (function () { var p = new URLSearchParams(location.search), a = p.get('acct');
     if (p.get('join') === '1') return BASE + '?signup=1';
+    if (/^[a-f0-9]{32}$/.test(p.get('t') || '')) return BASE + '?t=' + p.get('t');   /* a pass from the login page: their own Supplybot */
     if (a) { var u = BASE + '?acct=1' + (/^(pay|out|paid)$/.test(a) ? '&' + a + '=1' : ''), sid = p.get('sid'); if (sid && /^cs_(live|test)_[A-Za-z0-9]{10,}$/.test(sid)) u += '&sid=' + encodeURIComponent(sid); return u; }
     return ''; })();
-  if (ACC) { go = ACC; try { history.replaceState(null, '', location.pathname + (/[?&]join=1/.test(location.search) ? '?join=1' : '?acct=1')); } catch (x) {} }
+  if (ACC) { go = ACC; try { history.replaceState(null, '', location.pathname + (/[?&]join=1/.test(location.search) ? '?join=1' : /[?&]t=/.test(location.search) ? '' : '?acct=1')); } catch (x) {} }
   /* 📱 iPhone, iPad (every browser there) and Safari on a Mac block your Google sign-in inside another website's frame, so Google
      answers "401". There, Supplybot opens directly instead (your sign-in works); everywhere else it opens inside this page. */
   var ua = navigator.userAgent, apple = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -217,7 +218,7 @@
     setInterval(function () { if (!ready && !alive) direct(); }, 15000); }, 40000);   /* ✏️ how long to wait before opening it directly (ms) */
   }
 </script>
-<div style="position:fixed;right:8px;bottom:6px;z-index:3;font:11px/1 -apple-system,Segoe UI,Roboto,sans-serif;color:rgba(255,255,255,.35);pointer-events:none" id="ldrVer">loader 12-30a</div>
+<div style="position:fixed;right:8px;bottom:6px;z-index:3;font:11px/1 -apple-system,Segoe UI,Roboto,sans-serif;color:rgba(255,255,255,.35);pointer-events:none" id="ldrVer">loader 12-30b</div>
 <script>window.addEventListener("message", function (e) { if (e.data && e.data.supplybot === "ready") { var v = document.getElementById("ldrVer"); if (v) v.remove(); } });</script>
 </body>
 </html>
