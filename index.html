@@ -177,6 +177,9 @@
     if (/^[a-f0-9]{32}$/.test(p.get('t') || '')) return BASE + '?t=' + p.get('t');   /* a pass from the login page: their own Supplybot */
     if (a) { var u = BASE + '?acct=1' + (/^(pay|out|paid)$/.test(a) ? '&' + a + '=1' : ''), sid = p.get('sid'); if (sid && /^cs_(live|test)_[A-Za-z0-9]{10,}$/.test(sid)) u += '&sid=' + encodeURIComponent(sid); return u; }
     return ''; })();
+  /* 👋 Ohm's screen comes back while someone's own Supplybot opens, and says hello: "Welcome back, Suma!" ("Welcome, Suma!" the first time) */
+  var HI = false; function sbHi(name, isNew) { var n = String(name || '').replace(/[<>]/g, '').trim().split(' ')[0]; clearInterval(window.__msgT); wait.classList.remove('gone'); var mm = document.getElementById('msg'); mm.classList.remove('tapme', 'fade'); mm.style.opacity = '1';
+    mm.textContent = (isNew ? 'Welcome' : 'Welcome back') + (n ? ', ' + n : '') + '! ✨ Opening your Supplybot…'; if (n) HI = true; }
   if (ACC) { go = ACC; try { history.replaceState(null, '', location.pathname + (/[?&]join=1/.test(location.search) ? '?join=1' : /[?&]t=/.test(location.search) ? '' : '?acct=1')); } catch (x) {} }
   /* 📱 iPhone, iPad (every browser there) and Safari on a Mac block your Google sign-in inside another website's frame, so Google
      answers "401". There, Supplybot opens directly instead (your sign-in works); everywhere else it opens inside this page. */
@@ -205,7 +208,8 @@
   /* Supplybot says "ready" once it has opened inside this page */
   window.addEventListener('message', function (e) {
     if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
-    if (e.data && typeof e.data.sbGo === 'string') { var gm = /[?&]t=([a-f0-9]{32})(&|$)/.exec(e.data.sbGo); if (gm) { ACC = BASE + '?t=' + gm[1]; app.src = ACC; } return; }   /* 🔐 logged in: their own Supplybot, here (only the pass is taken: it always opens on this page's own address) */
+    if (e.data && typeof e.data.sbGo === 'string') { var gm = /[?&]t=([a-f0-9]{32})(&|$)/.exec(e.data.sbGo); if (gm) { ACC = BASE + '?t=' + gm[1]; ready = false; alive = false; sbHi(e.data.name, e.data.nw); app.src = ACC; setTimeout(function () { if (!ready) wait.classList.add('gone'); }, 25000); } return; }   /* 🔐 logged in: their own Supplybot, here (only the pass is taken: it always opens on this page's own address), with Ohm's screen and a hello until it's ready */
+    if (e.data && e.data.supplybot === 'hello' && e.data.name && !ready && !HI) { sbHi(e.data.name, false); return; }   /* 👋 Supplybot says who's coming in */
     if (e.data && e.data.supplybot === 'alive') { alive = true; return; }
     if (e.data && e.data.supplybot === 'ready') { ready = true; setTimeout(function () { wait.classList.add('gone'); }, 450);
       /* ✂️ Google's "created by a Google Apps Script user" bar: Supplybot says how tall its own area is; the difference is the bar, so the
@@ -220,7 +224,7 @@
     setInterval(function () { if (!ready && !alive) direct(); }, 15000); }, 40000);   /* ✏️ how long to wait before opening it directly (ms) */
   }
 </script>
-<div style="position:fixed;right:8px;bottom:6px;z-index:3;font:11px/1 -apple-system,Segoe UI,Roboto,sans-serif;color:rgba(255,255,255,.35);pointer-events:none" id="ldrVer">loader 12-30d</div>
+<div style="position:fixed;right:8px;bottom:6px;z-index:3;font:11px/1 -apple-system,Segoe UI,Roboto,sans-serif;color:rgba(255,255,255,.35);pointer-events:none" id="ldrVer">loader 12-31a</div>
 <script>window.addEventListener("message", function (e) { if (e.data && e.data.supplybot === "ready") { var v = document.getElementById("ldrVer"); if (v) v.remove(); } });</script>
 </body>
 </html>
